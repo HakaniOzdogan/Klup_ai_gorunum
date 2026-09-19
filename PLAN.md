@@ -31,11 +31,11 @@ Bkz. [PRODUCT.md](PRODUCT.md) için ürün kararları ve kapsam.
    └─────────────────┘
 ```
 
-## Aşama 1 — İskelet ve proje yapısı
+## Aşama 1 — İskelet ve proje yapısı ✅
 
-- [ ] Python sanal ortam kurulumu (`venv`), `requirements.txt` taslağı
-      (streamlit, opencv-python, pillow, numpy, torch — CPU sürümü, onnxruntime).
-- [ ] Klasör yapısı:
+- [x] Python sanal ortam kurulumu (`venv`), `requirements.txt` taslağı
+      (streamlit, opencv-python, pillow, numpy, onnxruntime, qrcode).
+- [x] Klasör yapısı:
   ```
   app/
     main.py                 # Streamlit giriş noktası
@@ -54,52 +54,54 @@ Bkz. [PRODUCT.md](PRODUCT.md) için ürün kararları ve kapsam.
   requirements.txt
   README.md
   ```
-- [ ] `main.py` içinde temel Streamlit sayfa iskeleti: tema seçici, kaynak seçici
+- [x] `main.py` içinde temel Streamlit sayfa iskeleti: tema seçici, kaynak seçici
       (webcam/yükleme), boş önizleme alanı.
 
-## Aşama 2 — Hızlı önizleme filtresi (canlı mod)
+## Aşama 2 — Hızlı önizleme filtresi (canlı mod) ✅ (temel) / ⏳ (performans testi)
 
-- [ ] OpenCV tabanlı cartoon-benzeri filtre: bilateral filter + kenar tespiti
+- [x] OpenCV tabanlı cartoon-benzeri filtre: bilateral filter + kenar tespiti
       (adaptive threshold) + renk kuantizasyonu — bkz. klasik "cartoonify" tekniği.
-- [ ] Streamlit'te `st.camera_input` veya `streamlit-webrtc` ile canlı kare akışı.
-      (Not: `st.camera_input` anlık kare yakalar, gerçek "akan video önizleme" için
-      `streamlit-webrtc` gerekebilir — bu noktada hangisinin kurulacağı test edilecek.)
-- [ ] Cyberpunk önizlemesi için ayrı hafif filtre: kontrast artırma + renk kanalı
-      kaydırma (neon ton) + hafif kenar parlaması.
+- [x] Streamlit'te `st.camera_input` ile kare yakalama (anlık fotoğraf; gerçek akan
+      video önizleme için `streamlit-webrtc` gerekiyorsa Aşama 6'da değerlendirilecek).
+- [x] Cyberpunk önizlemesi için ayrı hafif filtre: HSV ton kaydırma (neon) + Canny
+      kenar + glow.
 - [ ] Performans testi: standart laptopta FPS ölçümü, gerekirse çözünürlük düşürme.
+      (Gerçek stand donanımında test edilecek.)
 
-## Aşama 3 — Ağır AI stil transferi (çekim anı)
+## Aşama 3 — Ağır AI stil transferi (çekim anı) ⏳
 
-- [ ] Anime/cartoon dönüşümü için hazır, CPU'da makul sürede çalışan bir model seçimi
-      (örn. ONNX'e çevrilmiş AnimeGANv2/v3 varyantı — modelin boyutu ve CPU süresi
-      standart laptopta test edilecek).
-- [ ] Cyberpunk dönüşümü için: hazır bir "cyberpunk stil" modeli yoksa, klasik görüntü
-      işleme ile (renk haritası/LUT uygulama, glitch efekti, neon kontur, hafif nokta/tarama
-      deseni overlay) sahte-AI görünümlü ama hızlı çalışan bir alternatif hazırlanacak.
-      (Gerçek stil-transfer modeli varsa onunla değiştirilebilir.)
-- [ ] "Çek" butonuna basıldığında: kare dondurulur → spinner/yükleniyor animasyonu →
-      seçilen modelin çalıştırılması → sonuç görüntüsü döner.
-- [ ] Süre testi: standart laptopta bir işlemin kaç saniye sürdüğü ölçülür, kullanıcıya
-      gösterilecek bekleme mesajı buna göre ayarlanır (örn. "Sanatçı elin değiyor... ~5sn").
+- [x] `run_style_transfer` arayüzü ve fallback: gerçek model gelene kadar çok geçişli
+      bilateral filtre + renk kuantizasyonu (anime) ve çok katmanlı glitch/glow (cyberpunk)
+      ile "kaliteli mod" hissi veren klasik işleme. `filters/style_transfer.py` ONNX model
+      dosyası (`app/filters/models/anime_style.onnx`) bulursa otomatik kullanacak şekilde
+      hazır (henüz model entegre edilmedi).
+- [ ] Anime/cartoon dönüşümü için hazır, CPU'da makul sürede çalışan gerçek bir model
+      seçimi (örn. ONNX'e çevrilmiş AnimeGANv2/v3 varyantı — lisans + CPU süresi test edilecek).
+- [ ] Cyberpunk için gerçek bir stil-transfer modeli bulunursa değerlendirilecek;
+      bulunamazsa mevcut klasik-işleme fallback'i kalıcı çözüm olarak kabul edilecek.
+- [x] "Çek" butonuna basıldığında: kare dondurulur → spinner/yükleniyor animasyonu →
+      dönüşüm çalıştırılır → süre ölçülüp ekranda gösterilir.
+- [ ] Süre testi: standart laptopta gerçek işlem süresi ölçülüp bekleme mesajı buna göre
+      ayarlanacak.
 
-## Aşama 4 — Çerçeve ve logo tasarımı
+## Aşama 4 — Çerçeve ve logo tasarımı ⏳
 
+- [x] `compose_frame.py`: verilen stilize görüntüyü doğru boyut/oranla pencereye sığdırıp
+      PNG olarak birleştiren fonksiyon + gerçek tasarım gelene kadar yer tutucu çerçeve üretimi.
 - [ ] Kulüp logosunun (paylaşılan görsel) yüksek çözünürlüklü, şeffaf arka planlı PNG hali
       temin edilecek/işlenecek.
 - [ ] **Anime çerçevesi** tasarımı: sıcak renkli kenarlık + logo + tema motifleri
-      (Impeccable skill ile tasarım kalitesi kontrol edilecek).
-- [ ] **Cyberpunk çerçevesi** tasarımı: koyu/neon renkli kenarlık + logo + matrix/devre motifleri.
-- [ ] Her çerçeve, ortasında şeffaf bir "pencere" bırakacak şekilde tasarlanacak;
-      stilize edilmiş fotoğraf bu pencereye yerleştirilip logo/motifler üstte kalacak.
-- [ ] `compose_frame.py`: verilen stilize görüntüyü doğru boyut/oranla pencereye sığdırıp
-      PNG olarak birleştiren fonksiyon.
+      (Impeccable skill ile tasarım kalitesi kontrol edilecek) → `app/frames/anime_frame.png`.
+- [ ] **Cyberpunk çerçevesi** tasarımı: koyu/neon renkli kenarlık + logo + matrix/devre
+      motifleri → `app/frames/cyberpunk_frame.png`.
+- [ ] Gerçek çerçeveler eklendiğinde `FRAME_WINDOWS` koordinatları buna göre ayarlanacak.
 
-## Aşama 5 — Kayıt, indirme ve paylaşım
+## Aşama 5 — Kayıt, indirme ve paylaşım ✅ (temel) / ⏳ (QR)
 
-- [ ] Sonuç görüntüsü zaman damgalı dosya adıyla `output/` klasörüne kaydedilir.
-- [ ] Streamlit'te "İndir" butonu (`st.download_button`) ile PNG/JPEG indirme.
-- [ ] Basit QR kod üretimi (`qrcode` kütüphanesi) ile, aynı ağdaki bir sunucu üzerinden
-      fotoğrafı telefona indirme imkanı (opsiyonel, ağ durumuna göre).
+- [x] Sonuç görüntüsü zaman damgalı dosya adıyla `output/` klasörüne kaydedilir.
+- [x] Streamlit'te "İndir" butonu (`st.download_button`) ile PNG indirme.
+- [ ] Basit QR kod üretimi (`qrcode` kütüphanesi kuruldu, entegrasyon henüz yapılmadı) ile,
+      aynı ağdaki bir sunucu üzerinden fotoğrafı telefona indirme imkanı (opsiyonel).
 
 ## Aşama 6 — Uçtan uca test ve stand provası
 
