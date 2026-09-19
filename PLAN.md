@@ -96,12 +96,13 @@ Bkz. [PRODUCT.md](PRODUCT.md) için ürün kararları ve kapsam.
       (`generate_frames.py` ve `compose_frame.py` arasında paylaşılıyor).
 - [x] Türkçe karakter font sorunu çözüldü (Exo 2, WOFF→TTF dönüşümüyle).
 
-## Aşama 5 — Kayıt, indirme ve paylaşım ✅ (temel) / ⏳ (QR)
+## Aşama 5 — Kayıt, indirme ve paylaşım ✅
 
 - [x] Sonuç görüntüsü zaman damgalı dosya adıyla `output/` klasörüne kaydedilir.
 - [x] Streamlit'te "İndir" butonu (`st.download_button`) ile PNG indirme.
-- [ ] Basit QR kod üretimi (`qrcode` kütüphanesi kuruldu, entegrasyon henüz yapılmadı) ile,
-      aynı ağdaki bir sunucu üzerinden fotoğrafı telefona indirme imkanı (opsiyonel).
+- [x] QR kod ile telefona indirme: `app/utils/local_server.py` yerel ağda hafif bir
+      HTTP sunucusu başlatıp `output/` klasörünü sunuyor, kayıt sonrası QR kod +
+      URL ekranda gösteriliyor. Aynı WiFi ağındaki telefon QR'ı okutup indirebilir.
 
 ## Aşama 6 — Uçtan uca test ve stand provası
 
