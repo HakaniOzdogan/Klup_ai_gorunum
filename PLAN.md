@@ -68,21 +68,19 @@ Bkz. [PRODUCT.md](PRODUCT.md) için ürün kararları ve kapsam.
 - [ ] Performans testi: standart laptopta FPS ölçümü, gerekirse çözünürlük düşürme.
       (Gerçek stand donanımında test edilecek.)
 
-## Aşama 3 — Ağır AI stil transferi (çekim anı) ⏳
+## Aşama 3 — Ağır AI stil transferi (çekim anı) ✅
 
-- [x] `run_style_transfer` arayüzü ve fallback: gerçek model gelene kadar çok geçişli
-      bilateral filtre + renk kuantizasyonu (anime) ve çok katmanlı glitch/glow (cyberpunk)
-      ile "kaliteli mod" hissi veren klasik işleme. `filters/style_transfer.py` ONNX model
-      dosyası (`app/filters/models/anime_style.onnx`) bulursa otomatik kullanacak şekilde
-      hazır (henüz model entegre edilmedi).
-- [ ] Anime/cartoon dönüşümü için hazır, CPU'da makul sürede çalışan gerçek bir model
-      seçimi (örn. ONNX'e çevrilmiş AnimeGANv2/v3 varyantı — lisans + CPU süresi test edilecek).
-- [ ] Cyberpunk için gerçek bir stil-transfer modeli bulunursa değerlendirilecek;
-      bulunamazsa mevcut klasik-işleme fallback'i kalıcı çözüm olarak kabul edilecek.
+- [x] Anime teması için AnimeGANv2 (face_paint_512_v2) ONNX modeli entegre edildi
+      (MIT lisanslı, `app/filters/models/anime_style.onnx`, `scripts/download_models.py`
+      ile indiriliyor — büyük dosya olduğu için git'e dahil değil). Model yoksa
+      klasik-işleme fallback'ine otomatik düşülüyor.
+- [x] Cyberpunk için gerçek bir hazır stil-transfer modeli bulunamadı; çok katmanlı
+      glitch/glow klasik-işleme fallback'i kalıcı çözüm olarak benimsendi.
 - [x] "Çek" butonuna basıldığında: kare dondurulur → spinner/yükleniyor animasyonu →
       dönüşüm çalıştırılır → süre ölçülüp ekranda gösterilir.
-- [ ] Süre testi: standart laptopta gerçek işlem süresi ölçülüp bekleme mesajı buna göre
-      ayarlanacak.
+- [x] Süre testi (bu geliştirme makinesinde, CPU): anime modeli ~0.85-1.2sn/kare —
+      stand kullanımı için fazlasıyla kabul edilebilir. Standdaki gerçek laptopta
+      da doğrulanacak (bkz. Aşama 6).
 
 ## Aşama 4 — Çerçeve ve logo tasarımı ✅
 
