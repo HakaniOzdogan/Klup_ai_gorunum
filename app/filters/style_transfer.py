@@ -1,19 +1,24 @@
 """Çekim anında uygulanan 'ağır' stil dönüşümü.
 
-Şu an için ONNX tabanlı bir anime stil-transfer modeli entegre edilmedi
-(bkz. PLAN.md Aşama 3 — model seçimi ve CPU performans testi bekleniyor).
-Bu modül, model gelene kadar arayüzün uçtan uca çalışmasını sağlayan,
-klasik görüntü işleme tabanlı ama daha güçlü/detaylı bir "kaliteli mod"
-uygular. `run_style_transfer` imzası sabit tutulacak; model eklenince
-sadece bu fonksiyonun içi değişecek.
+Anime teması için AnimeGANv2 (face_paint_512_v2) ONNX modeli kullanılır
+(bkz. app/filters/models/anime_style.onnx — MIT lisanslı,
+Kazuhito00/AnimeGANv2-ONNX-Sample, bryandlee/animegan2-pytorch'un ONNX
+exportu). Model dosyası bulunamazsa klasik görüntü işleme fallback'ine
+düşülür, böylece model dosyası eksik bir ortamda da uygulama çalışmaya
+devam eder.
 """
+
+from pathlib import Path
 
 import cv2
 import numpy as np
 
 from app.filters.preview_cartoon import cartoonify, cyberpunk_preview
 
-_ANIME_MODEL = None  # ileride: onnxruntime.InferenceSession
+_ANIME_MODEL_PATH = Path(__file__).parent / "models" / "anime_style.onnx"
+_ANIME_INPUT_SIZE = 512
+
+_ANIME_MODEL = None
 _ANIME_MODEL_LOAD_ATTEMPTED = False
 
 
@@ -24,26 +29,44 @@ def _try_load_anime_model():
         return _ANIME_MODEL
     _ANIME_MODEL_LOAD_ATTEMPTED = True
 
-    from pathlib import Path
-
-    model_path = Path(__file__).parent / "models" / "anime_style.onnx"
-    if not model_path.exists():
+    if not _ANIME_MODEL_PATH.exists():
         return None
 
     import onnxruntime as ort
 
-    _ANIME_MODEL = ort.InferenceSession(str(model_path), providers=["CPUExecutionProvider"])
+    _ANIME_MODEL = ort.InferenceSession(str(_ANIME_MODEL_PATH), providers=["CPUExecutionProvider"])
     return _ANIME_MODEL
 
 
-def _anime_style_heavy(frame: np.ndarray) -> np.ndarray:
-    """Model varsa ONNX ile, yoksa güçlendirilmiş klasik cartoon efekti ile anime stili üretir."""
-    model = _try_load_anime_model()
-    if model is not None:
-        # TODO: gerçek model girdi/çıktı ön-işleme adımları model seçilince eklenecek.
-        pass
+def _anime_style_onnx(frame: np.ndarray, session) -> np.ndarray:
+    """AnimeGANv2 ONNX modeliyle anime stilizasyonu uygular.
 
-    # Fallback: çok geçişli bilateral filtre + güçlü kenar + hafif renk kuantizasyonu.
+    Model 512x512 RGB girdi bekler, [-1, 1] aralığına normalize edilmiş,
+    CHW formatında. Çıktı aynı formatta döner ve [0, 255] BGR'ye çevrilir.
+    Girdi/çıktı en-boy oranı korunarak orijinal boyuta geri ölçeklenir.
+    """
+    original_h, original_w = frame.shape[:2]
+
+    resized = cv2.resize(frame, (_ANIME_INPUT_SIZE, _ANIME_INPUT_SIZE))
+    rgb = cv2.cvtColor(resized, cv2.COLOR_BGR2RGB).astype(np.float32)
+    x = rgb.transpose(2, 0, 1)
+    x = x / 127.5 - 1.0
+    x = x.reshape(1, 3, _ANIME_INPUT_SIZE, _ANIME_INPUT_SIZE)
+
+    input_name = session.get_inputs()[0].name
+    output_name = session.get_outputs()[0].name
+    result = session.run([output_name], {input_name: x})[0]
+
+    result = np.squeeze(result)
+    result = (result * 0.5 + 0.5).clip(0, 1) * 255
+    result = result.transpose(1, 2, 0).astype(np.uint8)
+    result = cv2.cvtColor(result, cv2.COLOR_RGB2BGR)
+
+    return cv2.resize(result, (original_w, original_h))
+
+
+def _anime_style_fallback(frame: np.ndarray) -> np.ndarray:
+    """Model dosyası yoksa kullanılan klasik görüntü işleme tabanlı anime hissi."""
     result = frame.copy()
     for _ in range(3):
         result = cv2.bilateralFilter(result, d=9, sigmaColor=250, sigmaSpace=250)
@@ -53,6 +76,14 @@ def _anime_style_heavy(frame: np.ndarray) -> np.ndarray:
     div = 32
     quantized = (cartoon // div) * div + div // 2
     return quantized.astype(np.uint8)
+
+
+def _anime_style_heavy(frame: np.ndarray) -> np.ndarray:
+    """Model varsa ONNX ile, yoksa klasik cartoon efekti ile anime stili üretir."""
+    model = _try_load_anime_model()
+    if model is not None:
+        return _anime_style_onnx(frame, model)
+    return _anime_style_fallback(frame)
 
 
 def _cyberpunk_style_heavy(frame: np.ndarray) -> np.ndarray:
