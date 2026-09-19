@@ -1,0 +1,6 @@
+streamlit>=1.38
+opencv-python>=4.10
+pillow>=10.4
+numpy>=1.26
+qrcode>=7.4
+onnxruntime>=1.19
