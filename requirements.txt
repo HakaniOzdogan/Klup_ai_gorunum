@@ -4,3 +4,10 @@ pillow>=10.4
 numpy>=1.26
 qrcode>=7.4
 onnxruntime>=1.19
+
+# Logo/asset kalite yükseltme (Real-ESRGAN) — sadece geliştirme/asset hazırlama
+# aşamasında kullanılır, stand uygulamasının çalışma zamanı bağımlılığı değildir.
+torch --index-url https://download.pytorch.org/whl/cpu
+torchvision --index-url https://download.pytorch.org/whl/cpu
+basicsr
+realesrgan
