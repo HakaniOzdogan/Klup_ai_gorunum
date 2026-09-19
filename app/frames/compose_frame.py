@@ -4,13 +4,14 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+from app.frames.layout import WINDOW
+
 FRAMES_DIR = Path(__file__).parent
 
-# Her çerçevenin, stilize fotoğrafın yerleştirileceği şeffaf pencere koordinatları
-# (sol, üst, sağ, alt) — piksel, çerçeve PNG'sinin kendi boyutuna göre.
+# Her iki tema da aynı pencere koordinatlarını kullanır (bkz. app/frames/layout.py).
 FRAME_WINDOWS = {
-    "anime": (60, 160, 940, 940),
-    "cyberpunk": (60, 160, 940, 940),
+    "anime": WINDOW,
+    "cyberpunk": WINDOW,
 }
 
 FRAME_FILES = {
