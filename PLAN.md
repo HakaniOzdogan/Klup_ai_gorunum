@@ -84,17 +84,19 @@ Bkz. [PRODUCT.md](PRODUCT.md) için ürün kararları ve kapsam.
 - [ ] Süre testi: standart laptopta gerçek işlem süresi ölçülüp bekleme mesajı buna göre
       ayarlanacak.
 
-## Aşama 4 — Çerçeve ve logo tasarımı ⏳
+## Aşama 4 — Çerçeve ve logo tasarımı ✅
 
 - [x] `compose_frame.py`: verilen stilize görüntüyü doğru boyut/oranla pencereye sığdırıp
-      PNG olarak birleştiren fonksiyon + gerçek tasarım gelene kadar yer tutucu çerçeve üretimi.
-- [ ] Kulüp logosunun (paylaşılan görsel) yüksek çözünürlüklü, şeffaf arka planlı PNG hali
-      temin edilecek/işlenecek.
-- [ ] **Anime çerçevesi** tasarımı: sıcak renkli kenarlık + logo + tema motifleri
-      (Impeccable skill ile tasarım kalitesi kontrol edilecek) → `app/frames/anime_frame.png`.
-- [ ] **Cyberpunk çerçevesi** tasarımı: koyu/neon renkli kenarlık + logo + matrix/devre
-      motifleri → `app/frames/cyberpunk_frame.png`.
-- [ ] Gerçek çerçeveler eklendiğinde `FRAME_WINDOWS` koordinatları buna göre ayarlanacak.
+      PNG olarak birleştiren fonksiyon.
+- [x] Kulüp logosu Real-ESRGAN ile 4x upscale edilip `app/assets/logo.png` olarak kaydedildi
+      (bkz. `scripts/prepare_assets.py`).
+- [x] **Anime çerçevesi** üretildi: altın/lacivert gradyan kenarlık, sıcak halo, yıldız deseni
+      → `app/frames/anime_frame.png` (`scripts/generate_frames.py` ile üretilir).
+- [x] **Cyberpunk çerçevesi** üretildi: neon camgöbeği/mor kontur, devre deseni kenar bandı,
+      köşe HUD-bracket motifleri → `app/frames/cyberpunk_frame.png`.
+- [x] Pencere koordinatları `app/frames/layout.py`'de tek kaynaktan yönetiliyor
+      (`generate_frames.py` ve `compose_frame.py` arasında paylaşılıyor).
+- [x] Türkçe karakter font sorunu çözüldü (Exo 2, WOFF→TTF dönüşümüyle).
 
 ## Aşama 5 — Kayıt, indirme ve paylaşım ✅ (temel) / ⏳ (QR)
 
